@@ -386,9 +386,31 @@ export default function App() {
     }
   }, []);
 
-  const saveWish = (e) => {
+    const saveWish = async (e) => {
     e.preventDefault();
     if (!wishText.trim() || !activeFriend) return;
+
+    try {
+      const response = await fetch("https://formspree.io/f/xljnaddr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: activeFriend.name,
+          message: wishText.trim(),
+          sentAt: new Date().toLocaleString("id-ID"),
+        }),
+      });
+
+      if (response.ok) {
+        setWishSent(true);
+      } else {
+        alert("Gagal mengirim pesan, coba lagi sebentar ya!");
+      }
+    } catch {
+      alert("Koneksi bermasalah, gagal mengirim pesan.");
+    }
+  };
+
 
     const newEntry = {
       id: Date.now(),
