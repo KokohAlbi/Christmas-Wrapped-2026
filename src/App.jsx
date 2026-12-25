@@ -386,7 +386,7 @@ export default function App() {
     }
   }, []);
 
-    const saveWish = async (e) => {
+  const saveWish = async (e) => {
     e.preventDefault();
     if (!wishText.trim() || !activeFriend) return;
 
@@ -411,30 +411,9 @@ export default function App() {
     }
   };
 
-
-    const newEntry = {
-      id: Date.now(),
-      from: activeFriend.name,
-      message: wishText.trim(),
-      createdAt: new Date().toLocaleString("id-ID", {
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
-
-    const updated = [newEntry, ...wishes];
-    setWishes(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    setWishSent(true);
-  };
-
   const deleteWish = (id) => {
-    const updated = wishes.filter((w) => w.id !== id);
-    setWishes(updated);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-  };
+
+  
 
   const openModal = (friend) => {
     setSelectedFriend(friend);
