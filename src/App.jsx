@@ -35,7 +35,7 @@ const ADMIN_PASSCODE = "adel2026";
 const STORAGE_KEY = "christmas_wrapped_2026_wishes";
 
 // ============================================================================
-// DATA 9 TEMAN (GRID 3x3 SESUAI URUTAN LO)
+// DATA 9 TEMAN (GRID 3x3)
 // ============================================================================
 const FRIENDS_GRID = [
   {
@@ -352,17 +352,14 @@ export default function App() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorShake, setErrorShake] = useState(false);
 
-  // State Wrapped & Surat
   const [activeFriend, setActiveFriend] = useState(null);
-  const [slideIndex, setSlideIndex] = useState(0); // 0..4
+  const [slideIndex, setSlideIndex] = useState(0);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
 
-  // State Wish / Reply dari temen
   const [wishText, setWishText] = useState("");
   const [wishSent, setWishSent] = useState(false);
   const [wishes, setWishes] = useState([]);
 
-  // State Admin Vault (Hanya lo yang bisa baca)
   const [vaultOpen, setVaultOpen] = useState(false);
   const [vaultUnlocked, setVaultUnlocked] = useState(false);
   const [vaultPass, setVaultPass] = useState("");
@@ -370,7 +367,6 @@ export default function App() {
 
   const TOTAL_SLIDES = 5;
 
-  // Load Google Fonts & Wishes dari localStorage
   useEffect(() => {
     const link = document.createElement("link");
     link.href =
@@ -412,8 +408,10 @@ export default function App() {
   };
 
   const deleteWish = (id) => {
-
-  
+    const updated = wishes.filter((w) => w.id !== id);
+    setWishes(updated);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  };
 
   const openModal = (friend) => {
     setSelectedFriend(friend);
@@ -453,11 +451,11 @@ export default function App() {
     if (slideIndex < TOTAL_SLIDES - 1) setSlideIndex((s) => s + 1);
   };
 
-  const prevSlide = () => {
+    const prevSlide = () => {
     if (slideIndex > 0) setSlideIndex((s) => s - 1);
   };
 
-  const closeWrapped = () => {
+  const closeExperience = () => {
     setActiveFriend(null);
     setSlideIndex(0);
     setEnvelopeOpen(false);
@@ -465,664 +463,466 @@ export default function App() {
     setWishSent(false);
   };
 
-  // ==========================================================================
-  // TAMPILAN WRAPPED STORY (SETELAH PASSWORD BENAR)
-  // ==========================================================================
-  if (activeFriend) {
-    const bgClass = activeFriend.wrappedBg[slideIndex];
-    const FriendIcon = activeFriend.icon;
-
-    return (
-      <div
-        className={`relative min-h-screen w-full bg-gradient-to-br ${bgClass} text-[#fffaf0] transition-all duration-700 flex flex-col overflow-x-hidden`}
-        style={{ fontFamily: "'Nunito', sans-serif" }}
-      >
-        <style>{`
-          @keyframes snowfall {
-            0% { transform: translateY(-10vh) translateX(0); }
-            100% { transform: translateY(110vh) translateX(25px); }
-          }
-          @keyframes popIn {
-            0% { opacity: 0; transform: translateY(18px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-          }
-          @keyframes floatSoft {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
-          }
-        `}</style>
-        <Snowfall />
-
-        {/* Top Progress Bars + Close */}
-        <div className="relative z-20 w-full max-w-lg mx-auto px-5 pt-5">
-          <div className="flex gap-1.5 mb-3">
-            {Array.from({ length: TOTAL_SLIDES }).map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setSlideIndex(idx)}
-                className="h-1.5 flex-1 rounded-full bg-white/25 overflow-hidden cursor-pointer"
-                aria-label={`Slide ${idx + 1}`}
-              >
-                <div
-                  className={`h-full rounded-full bg-[#fffaf0] transition-all duration-500 ${
-                    idx <= slideIndex ? "w-full" : "w-0"
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between">
-            <button
-              onClick={closeWrapped}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white transition cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back
-            </button>
-            <span
-              className="text-xs font-bold uppercase tracking-widest text-white/75"
-              style={{ fontFamily: "'Fredoka', sans-serif" }}
-            >
-              {activeFriend.name}'s 2026 Wrapped
-            </span>
-          </div>
-        </div>
-
-        {/* Slide Content */}
-        <div className="relative z-10 flex-1 flex items-center justify-center px-5 py-6">
-          <div
-            key={`${activeFriend.id}-${slideIndex}`}
-            className="w-full max-w-md text-center"
-            style={{ animation: "popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1)" }}
-          >
-            {/* SLIDE 0: INTRO */}
-            {slideIndex === 0 && (
-              <div className="space-y-6">
-                <div
-                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-sm font-bold"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  <FriendIcon className="w-4 h-4 text-amber-300" />
-                  {activeFriend.badge} • 2026
-                </div>
-
-                <h1
-                  className="text-4xl sm:text-5xl font-bold leading-tight tracking-tight"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  Hey, {activeFriend.name}!
-                </h1>
-
-                <p className="text-lg sm:text-xl text-white/85 leading-relaxed max-w-sm mx-auto">
-                  Sebelum tahun ini selesai, gw bikin rangkuman kecil &amp; surat
-                  spesial buat lo. Siap?
-                </p>
-
-                <button
-                  onClick={nextSlide}
-                  className="mt-4 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#fffaf0] text-[#1d3b32] font-bold text-base shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  Buka Wrapped-ku <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
-            )}
-
-            {/* SLIDE 1: YOUR 2026 AURA */}
-            {slideIndex === 1 && (
-              <div className="space-y-6">
-                <p className="text-sm font-bold uppercase tracking-widest text-amber-200/90">
-                  Your 2026 Aura
-                </p>
-
-                <div
-                  className="mx-auto w-24 h-24 rounded-3xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/25 shadow-2xl"
-                  style={{ animation: "floatSoft 3.5s ease-in-out infinite" }}
-                >
-                  <FriendIcon className="w-11 h-11 text-amber-300" />
-                </div>
-
-                <h2
-                  className="text-3xl sm:text-4xl font-bold leading-tight"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  {activeFriend.aura}
-                </h2>
-
-                <p className="text-lg text-white/85 leading-relaxed max-w-sm mx-auto">
-                  {activeFriend.auraDesc}
-                </p>
-              </div>
-            )}
-
-            {/* SLIDE 2: FUN STATS */}
-            {slideIndex === 2 && (
-              <div className="space-y-6">
-                <p className="text-sm font-bold uppercase tracking-widest text-emerald-200/90">
-                  Your 2026 Stats
-                </p>
-                <h2
-                  className="text-3xl font-bold"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  By the numbers
-                </h2>
-
-                <div className="space-y-3.5 text-left">
-                  {activeFriend.stats.map((st, i) => (
-                    <div
-                      key={i}
-                      className="rounded-3xl bg-white/12 backdrop-blur-md border border-white/20 px-6 py-4 flex items-center justify-between gap-3 shadow-lg"
-                    >
-                      <span className="text-sm sm:text-base font-semibold text-white/85">
-                        {st.label}
-                      </span>
-                      <span
-                        className="text-lg sm:text-xl font-bold text-amber-200 text-right"
-                        style={{ fontFamily: "'Fredoka', sans-serif" }}
-                      >
-                        {st.value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* SLIDE 3: WHAT I APPRECIATE MOST */}
-            {slideIndex === 3 && (
-              <div className="space-y-6">
-                <div className="mx-auto w-16 h-16 rounded-full bg-rose-400/20 border border-rose-300/40 flex items-center justify-center">
-                  <Heart className="w-8 h-8 text-rose-200 fill-rose-200/70" />
-                </div>
-
-                <p className="text-sm font-bold uppercase tracking-widest text-rose-200/90">
-                  What I Appreciate Most
-                </p>
-
-                <blockquote
-                  className="text-2xl sm:text-3xl font-semibold leading-snug text-[#fffaf0]"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  &ldquo;{activeFriend.highlight}&rdquo;
-                </blockquote>
-
-                <p className="text-sm text-white/75 pt-2">
-                  Geser sekali lagi buat buka suratnya →
-                </p>
-              </div>
-            )}
-
-            {/* SLIDE 4: GRAND FINALE — ENVELOPE, LETTER & PRIVATE WISH BOX */}
-            {slideIndex === 4 && (
-              <div className="space-y-5">
-                {!envelopeOpen ? (
-                  <div className="space-y-6">
-                    <p
-                      className="text-2xl sm:text-3xl font-bold"
-                      style={{ fontFamily: "'Fredoka', sans-serif" }}
-                    >
-                      One last thing...
-                    </p>
-                    <p className="text-base text-white/80">
-                      Tap segel lilin merahnya buat buka surat Natal lo!
-                    </p>
-
-                    <button
-                      onClick={() => setEnvelopeOpen(true)}
-                      className="group relative mx-auto block w-72 h-48 rounded-2xl bg-[#f5ead6] shadow-2xl border-2 border-[#e3d2b3] overflow-hidden hover:scale-105 active:scale-95 transition duration-300 cursor-pointer"
-                    >
-                      <div
-                        className="absolute inset-x-0 top-0 h-28 bg-[#ebd9ba] border-b border-[#d9c4a0]"
-                        style={{
-                          clipPath: "polygon(0 0, 50% 88%, 100% 0)",
-                        }}
-                      />
-                      <div className="absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-[#a62626] to-[#6e1515] border-2 border-[#c94a4a] shadow-lg flex items-center justify-center group-hover:scale-110 transition">
-                        <MailOpen className="w-6 h-6 text-[#ffebce]" />
-                      </div>
-                      <span
-                        className="absolute bottom-4 inset-x-0 text-center text-sm font-bold text-[#6e5235]"
-                        style={{ fontFamily: "'Fredoka', sans-serif" }}
-                      >
-                        For: {activeFriend.name}
-                      </span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {/* KARTU SURAT */}
-                    <div className="rounded-3xl bg-[#fffaf0] text-[#2c251d] p-7 sm:p-8 shadow-2xl border-2 border-[#e8dcc5] text-left space-y-5">
-                      <div className="flex items-center justify-between border-b border-[#e8dcc5] pb-3">
-                        <h3
-                          className="text-xl font-bold text-[#1d3b32]"
-                          style={{ fontFamily: "'Fredoka', sans-serif" }}
-                        >
-                          Dear {activeFriend.name},
-                        </h3>
-                        <FriendIcon className="w-5 h-5 text-[#9c2a2a]" />
-                      </div>
-
-                      <p className="text-[15.5px] sm:text-base leading-relaxed font-medium text-[#3b3127]">
-                        {activeFriend.letter}
-                      </p>
-
-                      <div className="pt-2 text-right">
-                        <p className="text-sm text-[#6b5d4d] font-semibold">
-                          Merry Christmas &amp; Happy 2027,
-                        </p>
-                        <p
-                          className="text-lg font-bold text-[#1d3b32] mt-0.5"
-                          style={{ fontFamily: "'Fredoka', sans-serif" }}
-                        >
-                          From me to you 🎄
-                        </p>
-                      </div>
-
-                      {/* KOTAK PRIVATE WISH / REPLY */}
-                      <div className="pt-4 border-t border-[#e8dcc5] space-y-3">
-                        <div className="flex items-center gap-2 text-[#1d3b32]">
-                          <MessageSquareHeart className="w-4 h-4 text-[#9c2a2a]" />
-                          <span
-                            className="text-sm font-bold"
-                            style={{ fontFamily: "'Fredoka', sans-serif" }}
-                          >
-                            Leave a wish or message for me (private)
-                          </span>
-                        </div>
-
-                        {wishSent ? (
-                          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-center space-y-1">
-                            <div className="mx-auto w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center mb-1">
-                              <Check className="w-4 h-4" />
-                            </div>
-                            <p className="text-sm font-bold text-emerald-900">
-                              Message saved secretly!
-                            </p>
-                            <p className="text-xs text-emerald-700">
-                              Hanya gw yang bisa baca ini di Admin Vault. Makasih
-                              banyak, {activeFriend.name}!
-                            </p>
-                          </div>
-                        ) : (
-                          <form onSubmit={saveWish} className="space-y-2.5">
-                            <textarea
-                              rows={3}
-                              value={wishText}
-                              onChange={(e) => setWishText(e.target.value)}
-                              placeholder="Write your Christmas wish or reply here..."
-                              className="w-full rounded-2xl border-2 border-[#dfd1b7] bg-white px-4 py-2.5 text-sm font-medium text-[#2c251d] outline-none focus:border-[#1d3b32] transition resize-none"
-                            />
-                            <button
-                              type="submit"
-                              disabled={!wishText.trim()}
-                              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#9c2a2a] py-2.5 text-[#fffaf0] text-sm font-bold shadow hover:bg-[#822222] disabled:opacity-40 transition cursor-pointer"
-                              style={{ fontFamily: "'Fredoka', sans-serif" }}
-                            >
-                              <Send className="w-4 h-4" /> Send Privately
-                            </button>
-                          </form>
-                        )}
-                      </div>
-
-                      <div className="pt-3 flex items-center justify-center gap-3 border-t border-[#e8dcc5]">
-                        <button
-                          onClick={() => {
-                            setSlideIndex(0);
-                            setEnvelopeOpen(false);
-                          }}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1d3b32]/10 text-[#1d3b32] text-sm font-bold hover:bg-[#1d3b32]/20 transition cursor-pointer"
-                        >
-                          <RotateCcw className="w-4 h-4" /> Replay
-                        </button>
-                        <button
-                          onClick={closeWrapped}
-                          className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1d3b32] text-[#fffaf0] text-sm font-bold hover:bg-[#285245] transition cursor-pointer"
-                        >
-                          Selesai
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Bottom Navigation Controls */}
-        <div className="relative z-20 w-full max-w-lg mx-auto px-5 pb-7 flex items-center justify-between">
-          <button
-            onClick={prevSlide}
-            disabled={slideIndex === 0}
-            className={`inline-flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold transition ${
-              slideIndex === 0
-                ? "opacity-0 pointer-events-none"
-                : "bg-white/15 hover:bg-white/25 text-white cursor-pointer"
-            }`}
-          >
-            <ChevronLeft className="w-4 h-4" /> Prev
-          </button>
-
-          <span className="text-xs font-bold text-white/60">
-            {slideIndex + 1} / {TOTAL_SLIDES}
-          </span>
-
-          <button
-            onClick={nextSlide}
-            disabled={slideIndex === TOTAL_SLIDES - 1}
-            className={`inline-flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold transition ${
-              slideIndex === TOTAL_SLIDES - 1
-                ? "opacity-0 pointer-events-none"
-                : "bg-[#fffaf0] text-[#1d3b32] hover:scale-105 cursor-pointer"
-            }`}
-          >
-            Next <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ==========================================================================
-  // BERANDA: GRID 3x3 + EVELYN DI TENGAH BAWAH
-  // ==========================================================================
   return (
     <div
-      className="relative min-h-screen w-full bg-gradient-to-b from-[#132922] via-[#1c3b31] to-[#10211c] text-[#fffaf0] px-4 py-12 sm:py-16 overflow-x-hidden"
+      className="min-h-screen relative overflow-x-hidden bg-gradient-to-b from-[#132a24] via-[#1c3d34] to-[#0f211c] text-[#fefae0]"
       style={{ fontFamily: "'Nunito', sans-serif" }}
     >
       <style>{`
         @keyframes snowfall {
           0% { transform: translateY(-10vh) translateX(0); }
-          100% { transform: translateY(110vh) translateX(25px); }
+          50% { transform: translateY(50vh) translateX(18px); }
+          100% { transform: translateY(110vh) translateX(-10px); }
         }
         @keyframes shake {
           0%, 100% { transform: translateX(0); }
-          20%, 60% { transform: translateX(-8px); }
-          40%, 80% { transform: translateX(8px); }
+          20% { transform: translateX(-8px); }
+          40% { transform: translateX(8px); }
+          60% { transform: translateX(-5px); }
+          80% { transform: translateX(5px); }
         }
+        @keyframes fadeSlide {
+          from { opacity: 0; transform: translateY(18px) scale(0.98); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+        .animate-fadeSlide { animation: fadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .font-display { font-family: 'Fredoka', sans-serif; }
       `}</style>
 
       <Snowfall />
 
-      <div className="relative z-10 max-w-4xl mx-auto">
-        {/* Header */}
-        <header className="text-center mb-12 space-y-3">
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs sm:text-sm font-bold text-amber-200"
-            style={{ fontFamily: "'Fredoka', sans-serif" }}
-          >
-            <Snowflake className="w-4 h-4" />
-            Christmas Wrapped • 2026
+      {/* ==================================================================== */}
+      {/* VIEW 1: HOME / PILIH KARTU TEMAN                                     */}
+      {/* ==================================================================== */}
+      {!activeFriend && (
+        <main className="relative z-10 max-w-4xl mx-auto px-5 py-12 md:py-16">
+          <div className="text-center mb-10 md:mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fefae0]/10 border border-[#fefae0]/20 text-xs font-bold tracking-widest uppercase text-amber-200 mb-4 backdrop-blur-sm">
+              <Snowflake className="w-3.5 h-3.5" />
+              Christmas Wrapped 2026
+            </div>
+            <h1 className="font-display text-4xl md:text-6xl font-bold tracking-tight text-[#fffaf0] drop-shadow-sm">
+              A Little Gift For You
+            </h1>
+            <p className="mt-3 text-[#d8e6de] text-sm md:text-base max-w-md mx-auto">
+              Tap your card and enter your secret passcode to unwrap our 2026 memories and a private letter.
+            </p>
           </div>
 
-          <h1
-            className="text-4xl sm:text-5xl font-bold tracking-tight text-[#fffaf0]"
-            style={{ fontFamily: "'Fredoka', sans-serif" }}
-          >
-            Pick Your Name, Friend!
-          </h1>
-
-          <p className="text-base sm:text-lg text-[#e3dfd3]/85 max-w-md mx-auto">
-            Pilih nama lo di bawah, masukin passcode yang udah gw kasih, terus
-            nikmatin 2026 Wrapped &amp; surat Natal spesial buat lo.
-          </p>
-        </header>
-
-        {/* Grid 3x3 (9 Teman) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-          {FRIENDS_GRID.map((friend) => {
-            const CardIcon = friend.icon;
-            return (
-              <button
-                key={friend.id}
-                onClick={() => openModal(friend)}
-                className={`group relative rounded-3xl bg-gradient-to-br ${friend.cardAccent} border-2 p-5 sm:p-6 text-left shadow-lg hover:-translate-y-1.5 hover:shadow-2xl active:scale-95 transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[144px]`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div
-                    className={`w-10 h-10 rounded-2xl ${friend.iconBg} flex items-center justify-center shrink-0`}
-                  >
-                    <CardIcon className="w-5 h-5" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
+            {FRIENDS_GRID.map((friend) => {
+              const Icon = friend.icon;
+              return (
+                <button
+                  key={friend.id}
+                  onClick={() => openModal(friend)}
+                  className={`group relative text-left p-5 rounded-3xl bg-gradient-to-br ${friend.cardAccent} border backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl active:scale-[0.98]`}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${friend.iconBg}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <Lock className="w-4 h-4 opacity-40 group-hover:opacity-80 transition-opacity" />
                   </div>
-                  <Lock className="w-4 h-4 opacity-50 group-hover:opacity-90 transition shrink-0 mt-1" />
-                </div>
+                  <h2 className="font-display text-xl font-bold tracking-tight">{friend.name}</h2>
+                  <p className="text-xs font-bold opacity-70 mt-0.5">{friend.badge}</p>
+                </button>
+              );
+            })}
+          </div>
 
-                <div className="mt-4">
-                  <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/60 mb-1.5">
-                    {friend.badge}
-                  </span>
-                  <h2
-                    className="text-2xl font-bold tracking-tight leading-none"
-                    style={{ fontFamily: "'Fredoka', sans-serif" }}
-                  >
-                    {friend.name}
+          <div className="mt-6 flex justify-center">
+            {(() => {
+              const Icon = EVELYN_FEATURE.icon;
+              return (
+                <button
+                  onClick={() => openModal(EVELYN_FEATURE)}
+                  className={`group w-full sm:w-80 text-left p-5 rounded-3xl bg-gradient-to-br ${EVELYN_FEATURE.cardAccent} border transition-all duration-300 hover:-translate-y-1 active:scale-[0.98]`}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${EVELYN_FEATURE.iconBg}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <Lock className="w-4 h-4 opacity-40 group-hover:opacity-80 transition-opacity" />
+                  </div>
+                  <h2 className="font-display text-xl font-bold tracking-tight">{EVELYN_FEATURE.name}</h2>
+                  <p className="text-xs font-bold opacity-75 mt-0.5">{EVELYN_FEATURE.badge}</p>
+                </button>
+              );
+            })()}
+          </div>
+
+          <div className="mt-12 flex justify-center">
+            <button
+              onClick={() => {
+                setVaultOpen(true);
+                setVaultUnlocked(false);
+                setVaultPass("");
+                setVaultError(false);
+              }}
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#d8e6de]/60 hover:text-amber-200 transition-colors"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              Owner Vault
+            </button>
+          </div>
+        </main>
+      )}
+
+      {/* ==================================================================== */}
+      {/* VIEW 2: WRAPPED EXPERIENCE & SURAT                                   */}
+      {/* ==================================================================== */}
+      {activeFriend && (
+        <div
+          className={`fixed inset-0 z-20 flex flex-col bg-gradient-to-br ${activeFriend.wrappedBg[slideIndex]} transition-all duration-700`}
+        >
+          <div className="relative z-10 max-w-2xl w-full mx-auto px-5 pt-5">
+            <div className="flex items-center gap-1.5 mb-4">
+              {Array.from({ length: TOTAL_SLIDES }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-1 flex-1 rounded-full bg-white/20 overflow-hidden"
+                >
+                  <div
+                    className={`h-full rounded-full bg-amber-200 transition-all duration-500 ${
+                      idx <= slideIndex ? "w-full" : "w-0"
+                    }`}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between">
+              <button
+                onClick={closeExperience}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-white/80 hover:text-white transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </button>
+              <span className="text-xs font-bold tracking-widest uppercase text-amber-200/90">
+                {activeFriend.name}'s Wrapped
+              </span>
+                            <button
+                onClick={() => setSlideIndex(0)}
+                className="text-white/70 hover:text-white transition-colors"
+                title="Restart"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="relative z-10 flex-1 flex items-center justify-center px-5 py-6 overflow-y-auto">
+            <div key={slideIndex} className="w-full max-w-xl animate-fadeSlide">
+              {slideIndex === 0 && (
+                <div className="text-center py-8">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold tracking-widest uppercase text-amber-200 mb-6">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    2026 Recap
+                  </div>
+                  <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">
+                    Hey {activeFriend.name},<br />
+                    welcome to your<br />
+                    <span className="text-amber-200">Christmas Wrapped.</span>
                   </h2>
-                  <p className="text-xs font-bold opacity-65 mt-1">
-                    Tap to unlock →
+                  <p className="mt-5 text-white/75 text-base max-w-sm mx-auto">
+                    A quick little recap of our year together—and a private letter waiting at the end.
                   </p>
                 </div>
-              </button>
-            );
-          })}
-        </div>
+              )}
 
-        {/* EVELYN — TENGAH BAWAH */}
-        <div className="mt-5 flex justify-center">
-          <button
-            onClick={() => openModal(EVELYN_FEATURE)}
-            className={`group relative w-full sm:w-[calc(33.333%-0.85rem)] rounded-3xl bg-gradient-to-br ${EVELYN_FEATURE.cardAccent} border-2 p-5 sm:p-6 text-left shadow-xl hover:-translate-y-1.5 hover:shadow-2xl active:scale-95 transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[144px]`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div
-                className={`w-10 h-10 rounded-2xl ${EVELYN_FEATURE.iconBg} flex items-center justify-center shrink-0`}
-              >
-                <EVELYN_FEATURE.icon className="w-5 h-5" />
-              </div>
-              <Lock className="w-4 h-4 opacity-50 group-hover:opacity-90 transition shrink-0 mt-1" />
+              {slideIndex === 1 && (
+                <div className="text-center py-6 px-4">
+                  <p className="text-xs font-bold tracking-widest uppercase text-amber-200/90 mb-3">
+                    Your 2026 Aura
+                  </p>
+                  <div className="w-20 h-20 mx-auto rounded-3xl bg-white/10 border border-white/20 flex items-center justify-center mb-6 shadow-lg">
+                    <Heart className="w-10 h-10 text-amber-200" />
+                  </div>
+                  <h2 className="font-display text-4xl md:text-5xl font-bold text-white">
+                    {activeFriend.aura}
+                  </h2>
+                  <p className="mt-4 text-white/80 text-base md:text-lg max-w-md mx-auto leading-relaxed">
+                    {activeFriend.auraDesc}
+                  </p>
+                </div>
+              )}
+
+              {slideIndex === 2 && (
+                <div className="py-4">
+                  <p className="text-center text-xs font-bold tracking-widest uppercase text-amber-200/90 mb-6">
+                    Our 2026 in Numbers
+                  </p>
+                  <div className="space-y-4">
+                    {activeFriend.stats.map((st, idx) => (
+                      <div
+                        key={idx}
+                        className="p-5 rounded-3xl bg-white/10 border border-white/15 backdrop-blur-sm flex items-center justify-between gap-4"
+                      >
+                        <span className="text-sm font-semibold text-white/80">{st.label}</span>
+                        <span className="font-display text-2xl md:text-3xl font-bold text-amber-200 text-right">
+                          {st.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {slideIndex === 3 && (
+                <div className="text-center py-6 px-4">
+                  <p className="text-xs font-bold tracking-widest uppercase text-amber-200/90 mb-4">
+                    What I Appreciate Most
+                  </p>
+                  <div className="p-7 md:p-8 rounded-3xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                    <Feather className="w-8 h-8 text-amber-200 mx-auto mb-4" />
+                    <p className="font-display text-2xl md:text-3xl font-semibold text-white leading-snug">
+                      "{activeFriend.highlight}"
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {slideIndex === 4 && (
+                <div className="py-2">
+                  {!envelopeOpen ? (
+                    <div className="text-center py-10">
+                      <button
+                        onClick={() => setEnvelopeOpen(true)}
+                        className="group mx-auto w-28 h-28 rounded-3xl bg-amber-200 text-[#1c3d34] flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95"
+                      >
+                        <MailOpen className="w-12 h-12 transition-transform group-hover:scale-110" />
+                      </button>
+                      <h3 className="font-display text-2xl font-bold text-white mt-6">
+                        One Last Thing...
+                      </h3>
+                      <p className="text-white/75 text-sm mt-2">
+                        Tap the envelope to read your private letter.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-5">
+                      <div className="p-6 md:p-7 rounded-3xl bg-[#fffaf0] text-[#1f2f2a] shadow-2xl border border-amber-200/60">
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="text-xs font-extrabold tracking-widest uppercase text-emerald-800/70">
+                            Dear {activeFriend.name},
+                          </span>
+                          <Snowflake className="w-4 h-4 text-emerald-800/40" />
+                        </div>
+                        <p className="text-sm md:text-base leading-relaxed font-medium text-[#22352f] whitespace-pre-line">
+                          {activeFriend.letter}
+                        </p>
+                        <div className="mt-5 pt-4 border-t border-emerald-900/10 flex items-center justify-between text-xs font-bold text-emerald-900/70">
+                          <span>With warmth,</span>
+                          <span>Albi</span>
+                        </div>
+                      </div>
+
+                      <div className="p-5 rounded-3xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                        {wishSent ? (
+                          <div className="text-center py-3">
+                            <div className="w-10 h-10 mx-auto rounded-full bg-emerald-400/20 text-emerald-200 flex items-center justify-center mb-2">
+                              <Check className="w-5 h-5" />
+                            </div>
+                            <p className="font-display text-lg font-bold text-emerald-200">
+                              Message saved secretly!
+                            </p>
+                            <p className="text-xs text-white/75 mt-1">
+                              Thank you for your reply, {activeFriend.name}. Merry Christmas!
+                            </p>
+                          </div>
+                        ) : (
+                          <form onSubmit={saveWish} className="space-y-3">
+                            <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
+                              <MessageSquareHeart className="w-4 h-4" />
+                              Leave a secret note or reply
+                            </label>
+                            <textarea
+                              rows={3}
+                              value={wishText}
+                              onChange={(e) => setWishText(e.target.value)}
+                              placeholder={`Write anything for Albi, ${activeFriend.name}...`}
+                              className="w-full rounded-2xl bg-black/25 border border-white/20 px-4 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-200 resize-none"
+                            />
+                            <button
+                              type="submit"
+                              className="w-full py-3 rounded-2xl bg-amber-200 text-[#132a24] font-bold text-sm flex items-center justify-center gap-2 hover:bg-amber-100 transition-colors active:scale-[0.98]"
+                            >
+                              <Send className="w-4 h-4" />
+                              Send Privately
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-
-            <div className="mt-4">
-              <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/70 mb-1.5">
-                {EVELYN_FEATURE.badge}
-              </span>
-              <h2
-                className="text-2xl font-bold tracking-tight leading-none"
-                style={{ fontFamily: "'Fredoka', sans-serif" }}
-              >
-                {EVELYN_FEATURE.name}
-              </h2>
-              <p className="text-xs font-bold opacity-65 mt-1">
-                Tap to unlock →
-              </p>
-            </div>
-          </button>
-        </div>
-
-        {/* Footer + Tombol Admin Vault Kecil */}
-        <footer className="text-center mt-14 space-y-3">
-          <p className="text-sm text-white/50 font-semibold">
-            Made with warmth for Christmas 2026 🎄
-          </p>
-          <button
-            onClick={() => {
-              setVaultOpen(true);
-              setVaultUnlocked(false);
-              setVaultPass("");
-              setVaultError(false);
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-white/45 hover:text-white/80 transition cursor-pointer"
-          >
-            <KeyRound className="w-3 h-3" /> Owner Vault ({wishes.length})
-          </button>
-        </footer>
-      </div>
-
-      {/* Modal Password Teman */}
-      {selectedFriend && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div
-            className="relative w-full max-w-sm rounded-3xl bg-[#fffaf0] text-[#2c251d] p-7 shadow-2xl border-2 border-[#e6d9c1]"
-            style={errorShake ? { animation: "shake 0.4s ease-in-out" } : undefined}
-          >
+          </div>
+          <div className="relative z-10 max-w-2xl w-full mx-auto px-5 pb-6 flex items-center justify-between gap-3">
             <button
-              onClick={() => setSelectedFriend(null)}
-              className="absolute right-4 top-4 p-1.5 rounded-full text-[#6e5d4a] hover:bg-[#e6d9c1]/60 transition cursor-pointer"
-              aria-label="Close"
+              onClick={prevSlide}
+              disabled={slideIndex === 0}
+              className={`px-5 py-3 rounded-2xl font-bold text-sm flex items-center gap-1.5 transition-all ${
+                slideIndex === 0
+                  ? "opacity-0 pointer-events-none"
+                  : "bg-white/10 text-white hover:bg-white/20"
+              }`}
             >
-              <X className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
+              Prev
             </button>
 
-            <div className="text-center space-y-2 mb-6">
-              <div className="mx-auto w-12 h-12 rounded-2xl bg-[#1d3b32]/10 flex items-center justify-center text-[#1d3b32]">
-                <selectedFriend.icon className="w-6 h-6" />
-              </div>
-              <h3
-                className="text-2xl font-bold text-[#1d3b32]"
-                style={{ fontFamily: "'Fredoka', sans-serif" }}
+            {slideIndex < TOTAL_SLIDES - 1 ? (
+              <button
+                onClick={nextSlide}
+                className="px-6 py-3 rounded-2xl bg-amber-200 text-[#132a24] font-bold text-sm flex items-center gap-1.5 hover:bg-amber-100 transition-all shadow-lg active:scale-[0.98]"
               >
-                Hi, {selectedFriend.name}!
-              </h3>
-              <p className="text-sm text-[#6b5d4d]">
-                Masukin passcode buat buka 2026 Wrapped lo.
-              </p>
+                Next
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                onClick={closeExperience}
+                className="px-6 py-3 rounded-2xl bg-white/15 text-white font-bold text-sm hover:bg-white/25 transition-all"
+              >
+                Done
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {selectedFriend && (
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-sm p-5">
+          <div
+            className={`w-full max-w-sm rounded-3xl bg-[#18332c] border border-white/15 p-6 shadow-2xl ${
+              errorShake ? "animate-shake" : ""
+            }`}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Lock className="w-5 h-5 text-amber-200" />
+                <h3 className="font-display text-xl font-bold text-white">
+                  Unlock {selectedFriend.name}
+                </h3>
+              </div>
+              <button
+                onClick={() => setSelectedFriend(null)}
+                className="text-white/60 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
+
+            <p className="text-sm text-[#d8e6de]/80 mb-5">
+              Enter your secret passcode to open your 2026 Christmas Wrapped.
+            </p>
 
             <form onSubmit={handleUnlock} className="space-y-4">
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
+                  autoFocus
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder="Enter passcode..."
-                  autoFocus
-                  className="w-full rounded-2xl border-2 border-[#dfd1b7] bg-white px-4 py-3 pr-11 text-base font-bold text-[#2c251d] outline-none focus:border-[#1d3b32] transition"
+                  placeholder="Secret passcode..."
+                  className="w-full rounded-2xl bg-black/30 border border-white/20 px-4 py-3 pr-11 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-200"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7a6b58] hover:text-[#1d3b32] cursor-pointer"
-                  aria-label="Toggle password"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
 
-              {errorShake && (
-                <p className="text-xs font-bold text-[#a62626] text-center">
-                  Passcode-nya belum pas nih, coba lagi ya!
+                            {errorShake && (
+                <p className="text-xs font-bold text-rose-300">
+                  Wrong passcode! Try again.
                 </p>
               )}
 
               <button
                 type="submit"
-                className="w-full rounded-2xl bg-[#1d3b32] py-3 text-[#fffaf0] font-bold text-base shadow-lg hover:bg-[#275245] active:scale-95 transition cursor-pointer"
-                style={{ fontFamily: "'Fredoka', sans-serif" }}
+                className="w-full py-3 rounded-2xl bg-amber-200 text-[#132a24] font-bold text-sm hover:bg-amber-100 transition-colors"
               >
-                Unlock My Wrapped
+                Open Gift
               </button>
             </form>
           </div>
         </div>
       )}
 
-      {/* Modal Owner Vault (Hanya lo yang bisa baca semua wishes) */}
       {vaultOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 backdrop-blur-sm p-5">
           <div
-            className="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl bg-[#fffaf0] text-[#2c251d] p-7 shadow-2xl border-2 border-[#e6d9c1]"
-            style={vaultError ? { animation: "shake 0.4s ease-in-out" } : undefined}
+            className={`w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl bg-[#18332c] border border-white/15 p-6 shadow-2xl ${
+              vaultError ? "animate-shake" : ""
+            }`}
           >
-            <button
-              onClick={() => setVaultOpen(false)}
-              className="absolute right-4 top-4 p-1.5 rounded-full text-[#6e5d4a] hover:bg-[#e6d9c1]/60 transition cursor-pointer"
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-5 h-5 text-amber-200" />
+                <h3 className="font-display text-xl font-bold text-white">Owner Vault</h3>
+              </div>
+              <button
+                onClick={() => setVaultOpen(false)}
+                className="text-white/60 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
             {!vaultUnlocked ? (
-              <form onSubmit={handleVaultUnlock} className="space-y-4 text-center">
-                <div className="mx-auto w-12 h-12 rounded-2xl bg-[#9c2a2a]/10 flex items-center justify-center text-[#9c2a2a]">
-                  <KeyRound className="w-6 h-6" />
-                </div>
-                <h3
-                  className="text-2xl font-bold text-[#1d3b32]"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  Owner Vault
-                </h3>
-                <p className="text-sm text-[#6b5d4d]">
-                  Masukin admin passcode buat baca semua wish &amp; pesan masuk.
-                </p>
+              <form onSubmit={handleVaultUnlock} className="space-y-4">
                 <input
                   type="password"
+                  autoFocus
                   value={vaultPass}
                   onChange={(e) => setVaultPass(e.target.value)}
                   placeholder="Admin passcode..."
-                  autoFocus
-                  className="w-full rounded-2xl border-2 border-[#dfd1b7] bg-white px-4 py-3 text-base font-bold text-[#2c251d] outline-none focus:border-[#1d3b32] transition"
+                  className="w-full rounded-2xl bg-black/30 border border-white/20 px-4 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-200"
                 />
-                {vaultError && (
-                  <p className="text-xs font-bold text-[#a62626]">
-                    Passcode salah!
-                  </p>
-                )}
                 <button
                   type="submit"
-                  className="w-full rounded-2xl bg-[#1d3b32] py-3 text-[#fffaf0] font-bold text-base shadow-lg hover:bg-[#275245] transition cursor-pointer"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
+                  className="w-full py-3 rounded-2xl bg-amber-200 text-[#132a24] font-bold text-sm hover:bg-amber-100 transition-colors"
                 >
-                  Open Vault
+                  Unlock Vault
                 </button>
               </form>
             ) : (
-              <div className="space-y-4">
-                <h3
-                  className="text-2xl font-bold text-[#1d3b32]"
-                  style={{ fontFamily: "'Fredoka', sans-serif" }}
-                >
-                  Private Wishes ({wishes.length})
-                </h3>
+              <div className="space-y-3">
+                <p className="text-xs text-[#d8e6de]/70">
+                  Pesan baru sekarang masuk langsung ke dashboard <strong>Formspree</strong>. Ini arsip lokal perangkat ini:
+                </p>
                 {wishes.length === 0 ? (
-                  <p className="text-sm text-[#6b5d4d] py-6 text-center">
-                    Belum ada pesan yang masuk.
+                  <p className="text-sm text-white/50 text-center py-6">
+                    Belum ada pesan di localStorage perangkat ini.
                   </p>
                 ) : (
-                  <div className="space-y-3">
-                    {wishes.map((w) => (
-                      <div
-                        key={w.id}
-                        className="rounded-2xl bg-white border border-[#e6d9c1] p-4 space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-extrabold text-[#1d3b32]">
-                            From: {w.from}
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-[#8a7a68]">
-                              {w.createdAt}
-                            </span>
-                            <button
-                              onClick={() => deleteWish(w.id)}
-                              className="text-[#a62626]/60 hover:text-[#a62626] cursor-pointer"
-                              title="Hapus"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                        <p className="text-sm text-[#3b3127] whitespace-pre-wrap">
-                          {w.message}
-                        </p>
+                  wishes.map((w) => (
+                    <div
+                      key={w.id}
+                      className="p-4 rounded-2xl bg-black/25 border border-white/10"
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-bold text-amber-200 text-sm">{w.from}</span>
+                        <button
+                          onClick={() => deleteWish(w.id)}
+                          className="text-white/40 hover:text-rose-300"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
-                    ))}
-                  </div>
+                      <p className="text-sm text-white/90 whitespace-pre-line">{w.message}</p>
+                      <p className="text-[11px] text-white/40 mt-2">{w.createdAt}</p>
+                    </div>
+                  ))
                 )}
               </div>
             )}
@@ -1132,3 +932,5 @@ export default function App() {
     </div>
   );
 }
+
+                  
